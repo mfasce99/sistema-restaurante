@@ -1,5 +1,7 @@
 import sqlite3
+from datetime import datetime
 
+MEDIOS_PAGO = ["efectivo", "debito", "credito", "transferencia", "mercado pago"]
 CATEGORIAS = ["entrada", "principal", "postre", "bebida"]
 
 
@@ -69,12 +71,52 @@ def cambiar_precio():
     conexion.close()
     print("Se actualizo el precio.")
 
+def buscar_comanda_abierta(conexion, mesa):
+    fila = conexion.execute(
+        "SELECT id FROM comanda WHERE mesa = ? AND cierre IS NULL", (mesa,)
+    ).fetchone()
+    if fila is None:
+        return None
+    return fila[0]
+
+def abrir_mesa():
+    try:
+        mesa = int(input("Número de mesa (1-23): "))
+        comensales = int(input("Cantidad de comensales: "))
+    except ValueError:
+        print("Tenés que ingresar números.")
+        return
+
+    if not 1 <= mesa <= 23:
+        print("Esa mesa no existe.")
+        return
+
+    conexion = conectar()
+    comanda_id = buscar_comanda_abierta(conexion, mesa)
+    if comanda_id is not None:
+        print(f"La mesa {mesa} ya está abierta.")
+        conexion.close()
+        return
+
+    ahora = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    conexion.execute(
+        "INSERT INTO comanda (mesa, comensales, apertura) VALUES (?, ?, ?)",
+        (mesa, comensales, ahora),
+    )
+    conexion.commit()
+    conexion.close()
+
+    print(f"Mesa {mesa} abierta con {comensales} comensales a las {ahora[-5:]}.")
+
 def main():
     while True:
         print("\n--- MENÚ DEL RESTAURANTE ---")
         print("1. Agregar plato")
         print("2. Ver platos")
         print("3. Actualizar precio")
+        print("4. Abrir mesa")
+
         print("0. Salir")
         opcion = input("Elegí una opción: ")
 
@@ -84,6 +126,8 @@ def main():
             listar_platos()
         elif opcion == "3":
             cambiar_precio()
+        elif opcion == "4":
+            abrir_mesa()
         elif opcion == "0":
             break
         else:
