@@ -1,137 +1,212 @@
-import sqlite3
-from datetime import datetime
+"""Menú de la terminal: pide datos, llama a logica.py y muestra los resultados."""
 
-MEDIOS_PAGO = ["efectivo", "debito", "credito", "transferencia", "mercado pago"]
-CATEGORIAS = ["entrada", "principal", "postre", "bebida"]
-
-
-def conectar():
-    return sqlite3.connect("restaurante.db")
+import logica
+from logica import ErrorRestaurante, formatear_precio
 
 
-def formatear_precio(precio):
-    return "$" + f"{precio:,}".replace(",", ".")
+# ---------------------------------------------------------------------------
+# Ayudas para pedir datos
+# ---------------------------------------------------------------------------
 
-
-def agregar_plato():
-    nombre = input("Nombre del plato: ").strip()
-
+def pedir_entero(mensaje):
+    texto = input(mensaje).strip()
     try:
-        precio = int(input("Precio (sin puntos ni $): "))
+        return int(texto)
     except ValueError:
-        print("Tenés que ingresar un número válido.")
-        return
-    print("Categorías:", ", ".join(CATEGORIAS))
-    categoria = input("Categoría: ").strip().lower()
-    
-
-    if categoria not in CATEGORIAS:
-        print("Categoría inválida, no se guardó el plato.")
-        return
-
-    conexion = conectar()
-    conexion.execute(
-        "INSERT INTO plato (nombre, precio, categoria) VALUES (?, ?, ?)",
-        (nombre, precio, categoria),
-    )
-    conexion.commit()
-    conexion.close()
-    print(f"Plato '{nombre}' guardado.")
+        raise ErrorRestaurante(f"'{texto}' no es un número válido.")
 
 
-def listar_platos():
-    conexion = conectar()
-    filas = conexion.execute(
-        "SELECT id, nombre, precio, categoria FROM plato ORDER BY categoria, nombre"
-    ).fetchall()
-    conexion.close()
+def elegir_de_lista(titulo, opciones):
+    """Muestra las opciones numeradas y devuelve la elegida."""
+    print(titulo)
+    for numero, opcion in enumerate(opciones, start=1):
+        print(f"  {numero}. {opcion}")
+    eleccion = pedir_entero("Elegí un número: ")
+    if not 1 <= eleccion <= len(opciones):
+        raise ErrorRestaurante("Esa opción no existe.")
+    return opciones[eleccion - 1]
 
-    if not filas:
+
+# ---------------------------------------------------------------------------
+# Carta
+# ---------------------------------------------------------------------------
+
+def mostrar_platos():
+    platos = logica.listar_platos()
+    if not platos:
         print("Todavía no hay platos cargados.")
         return
+    for plato in platos:
+        print(f"{plato['id']}. {plato['nombre']} - "
+              f"{formatear_precio(plato['precio'])} ({plato['categoria']})")
 
-    for id_plato, nombre, precio, categoria in filas:
-        print(f"{id_plato}. {nombre} - {formatear_precio(precio)} ({categoria})")
 
-def cambiar_precio():
-    listar_platos()
+def opcion_agregar_plato():
+    nombre = input("Nombre del plato: ")
+    precio = pedir_entero("Precio (sin puntos ni $): ")
+    categoria = elegir_de_lista("Categoría:", logica.CATEGORIAS)
+    logica.agregar_plato(nombre, precio, categoria)
+    print(f"Plato '{nombre.strip()}' guardado.")
 
-    try:
-        id_plato = int(input("Número de plato: "))
-        nuevo_precio = int(input("Nuevo precio: "))
-    except ValueError:
-        print("Tenés que ingresar un número válido.")
+
+def opcion_cambiar_precio():
+    mostrar_platos()
+    plato_id = pedir_entero("Número de plato: ")
+    nuevo_precio = pedir_entero("Nuevo precio: ")
+    logica.cambiar_precio(plato_id, nuevo_precio)
+    print(f"Precio actualizado a {formatear_precio(nuevo_precio)}.")
+
+
+# ---------------------------------------------------------------------------
+# Mesas
+# ---------------------------------------------------------------------------
+
+def opcion_ver_salon():
+    mesas = logica.estado_salon()
+    ocupadas = [m for m in mesas if m["ocupada"]]
+    if not ocupadas:
+        print("Todas las mesas están libres.")
         return
-    conexion = conectar()
-    conexion.execute(
-        "UPDATE plato SET precio = ? WHERE id = ? ",
-        (nuevo_precio, id_plato),
-    )
-    conexion.commit()
-    conexion.close()
-    print("Se actualizo el precio.")
+    for m in ocupadas:
+        print(f"Mesa {m['mesa']:>2}: {m['comensales']} comensales, "
+              f"desde {m['desde']}, lleva {formatear_precio(m['total'])}")
+    comensales = sum(m["comensales"] for m in ocupadas)
+    print(f"\n{len(ocupadas)} de {logica.CANTIDAD_MESAS} mesas ocupadas, "
+          f"{comensales} comensales.")
 
-def buscar_comanda_abierta(conexion, mesa):
-    fila = conexion.execute(
-        "SELECT id FROM comanda WHERE mesa = ? AND cierre IS NULL", (mesa,)
-    ).fetchone()
-    if fila is None:
-        return None
-    return fila[0]
 
-def abrir_mesa():
-    try:
-        mesa = int(input("Número de mesa (1-23): "))
-        comensales = int(input("Cantidad de comensales: "))
-    except ValueError:
-        print("Tenés que ingresar números.")
+def opcion_abrir_mesa():
+    mesa = pedir_entero(f"Número de mesa (1-{logica.CANTIDAD_MESAS}): ")
+    comensales = pedir_entero("Cantidad de comensales: ")
+    nota = input("Nota (opcional, Enter para saltear): ")
+    logica.abrir_mesa(mesa, comensales, nota)
+    print(f"Mesa {mesa} abierta con {comensales} comensales.")
+
+
+def opcion_agregar_a_mesa():
+    mesa = pedir_entero("Número de mesa: ")
+    logica.ver_comanda(mesa)  # si la mesa no está abierta, corta acá con el error
+    mostrar_platos()
+    plato_id = pedir_entero("Número de plato: ")
+    cantidad = pedir_entero("Cantidad: ")
+    nombre = logica.agregar_item(mesa, plato_id, cantidad)
+    print(f"Agregado: {cantidad} x {nombre} a la mesa {mesa}.")
+
+
+def mostrar_comanda(mesa):
+    comanda = logica.ver_comanda(mesa)
+    print(f"\nMesa {mesa} · {comanda['comensales']} comensales · "
+          f"abierta {comanda['apertura'][-5:]}")
+    if comanda["nota"]:
+        print(f"Nota: {comanda['nota']}")
+    if not comanda["items"]:
+        print("  (todavía no pidieron nada)")
+    for item in comanda["items"]:
+        print(f"  [{item['id']}] {item['cantidad']} x {item['nombre']}"
+              f"  {formatear_precio(item['subtotal'])}")
+    print(f"TOTAL: {formatear_precio(comanda['total'])}"
+          f"  (por persona: {formatear_precio(comanda['por_persona'])})")
+    return comanda
+
+
+def opcion_ver_comanda():
+    mostrar_comanda(pedir_entero("Número de mesa: "))
+
+
+def opcion_quitar_item():
+    mesa = pedir_entero("Número de mesa: ")
+    mostrar_comanda(mesa)
+    item_id = pedir_entero("Número de renglón a quitar (el que está entre [ ]): ")
+    logica.quitar_item(mesa, item_id)
+    print("Renglón quitado.")
+
+
+def opcion_cambiar_comensales():
+    mesa = pedir_entero("Número de mesa: ")
+    comensales = pedir_entero("Nueva cantidad de comensales: ")
+    logica.cambiar_comensales(mesa, comensales)
+    print(f"La mesa {mesa} ahora tiene {comensales} comensales.")
+
+
+def opcion_cerrar_mesa():
+    mesa = pedir_entero("Número de mesa: ")
+    mostrar_comanda(mesa)
+    medio = elegir_de_lista("Medio de pago:", logica.MEDIOS_PAGO)
+    total = logica.cerrar_mesa(mesa, medio)
+    print(f"Mesa {mesa} cerrada: {formatear_precio(total)} en {medio}.")
+
+
+def opcion_cancelar_mesa():
+    mesa = pedir_entero("Número de mesa: ")
+    logica.cancelar_mesa(mesa)
+    print(f"Mesa {mesa} cancelada (no quedó registrada como venta).")
+
+
+# ---------------------------------------------------------------------------
+# Resumen
+# ---------------------------------------------------------------------------
+
+def opcion_resumen():
+    fecha = input("Fecha AAAA-MM-DD (Enter para hoy): ").strip() or None
+    r = logica.resumen_del_dia(fecha)
+
+    print(f"\n=== RESUMEN DEL {r['fecha']} ===")
+    if r["mesas"] == 0:
+        print("No hay mesas cerradas en esa fecha.")
         return
+    print(f"Total vendido:      {formatear_precio(r['total'])}")
+    print(f"Mesas atendidas:    {r['mesas']}")
+    print(f"Comensales:         {r['comensales']}")
+    print(f"Promedio x persona: {formatear_precio(r['promedio_por_persona'])}")
 
-    if not 1 <= mesa <= 23:
-        print("Esa mesa no existe.")
-        return
+    print("\nPor medio de pago:")
+    for medio, monto in r["por_medio_pago"].items():
+        print(f"  {medio:<14} {formatear_precio(monto)}")
 
-    conexion = conectar()
-    comanda_id = buscar_comanda_abierta(conexion, mesa)
-    if comanda_id is not None:
-        print(f"La mesa {mesa} ya está abierta.")
-        conexion.close()
-        return
+    print("\nPlatos más vendidos:")
+    for plato in r["platos_mas_vendidos"]:
+        print(f"  {plato['cantidad']:>3} x {plato['nombre']}")
 
-    ahora = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    conexion.execute(
-        "INSERT INTO comanda (mesa, comensales, apertura) VALUES (?, ?, ?)",
-        (mesa, comensales, ahora),
-    )
-    conexion.commit()
-    conexion.close()
+# ---------------------------------------------------------------------------
+# Menú principal
+# ---------------------------------------------------------------------------
 
-    print(f"Mesa {mesa} abierta con {comensales} comensales a las {ahora[-5:]}.")
+OPCIONES = {
+    "1": ("Ver salón (mesas abiertas)", opcion_ver_salon),
+    "2": ("Abrir mesa", opcion_abrir_mesa),
+    "3": ("Agregar a una mesa", opcion_agregar_a_mesa),
+    "4": ("Ver comanda de una mesa", opcion_ver_comanda),
+    "5": ("Quitar algo de una mesa", opcion_quitar_item),
+    "6": ("Cambiar comensales", opcion_cambiar_comensales),
+    "7": ("Cerrar mesa", opcion_cerrar_mesa),
+    "8": ("Cancelar mesa sin consumo", opcion_cancelar_mesa),
+    "9": ("Resumen del día", opcion_resumen),
+    "10": ("Ver carta", mostrar_platos),
+    "11": ("Agregar plato a la carta", opcion_agregar_plato),
+    "12": ("Cambiar precio", opcion_cambiar_precio),
+}
+
 
 def main():
     while True:
-        print("\n--- MENÚ DEL RESTAURANTE ---")
-        print("1. Agregar plato")
-        print("2. Ver platos")
-        print("3. Actualizar precio")
-        print("4. Abrir mesa")
+        print("\n--- RESTAURANTE ---")
+        for clave, (texto, _) in OPCIONES.items():
+            print(f"{clave:>2}. {texto}")
+        print(" 0. Salir")
+        opcion = input("Elegí una opción: ").strip()
 
-        print("0. Salir")
-        opcion = input("Elegí una opción: ")
-
-        if opcion == "1":
-            agregar_plato()
-        elif opcion == "2":
-            listar_platos()
-        elif opcion == "3":
-            cambiar_precio()
-        elif opcion == "4":
-            abrir_mesa()
-        elif opcion == "0":
+        if opcion == "0":
             break
-        else:
+        if opcion not in OPCIONES:
             print("Opción inválida.")
+            continue
+
+        _, funcion = OPCIONES[opcion]
+        try:
+            funcion()
+        except ErrorRestaurante as error:
+            print(f"Error: {error}")
 
 
 if __name__ == "__main__":
