@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Mesa {{ mesa }}</title>
+    <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+    <main>
+        <a href="/">← Volver al salón</a>
+        <h1>Mesa {{ mesa }}</h1>
+
+        {% if comanda %}
+            <p class="resumen">
+                {{ comanda.comensales }} comensales · abierta {{ comanda.apertura[-5:] }}
+            </p>
+
+            {% for item in comanda["items"] %}
+                <p>{{ item.cantidad }} x {{ item.nombre }} — {{ item.subtotal | precio }}</p>
+            {% else %}
+                <p class="resumen">Todavía no pidieron nada.</p>
+            {% endfor %}
+
+            <h2>Total: {{ comanda.total | precio }}</h2>
+            <p class="resumen">Por persona: {{ comanda.por_persona | precio }}</p>
+        {% else %}
+            <p class="resumen">La mesa está libre.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

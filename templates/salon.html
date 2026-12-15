@@ -13,17 +13,17 @@
         <div class="salon">
             {% for mesa in mesas %}
                 {% if mesa.ocupada %}
-                    <div class="mesa ocupada">
+                    <a href="/mesas/{{ mesa.mesa }}" class="mesa ocupada">
                         <span class="numero">Mesa {{ mesa.mesa }}</span>
                         <span>{{ mesa.comensales }} comensales · desde {{ mesa.desde }}</span>
                         <span class="abajo">{{ mesa.total | precio }}</span>
-                    </div>
+                    </a>
                 {% else %}
-                    <div class="mesa libre">
+                    <a href="/mesas/{{ mesa.mesa }}" class="mesa libre">
                         <span class="numero">Mesa {{ mesa.mesa }}</span>
                         <span>Libre</span>
                         <span class="abajo">+ Abrir mesa</span>
-                    </div>
+                    </a>
                 {% endif %}
             {% endfor %}
         </div>

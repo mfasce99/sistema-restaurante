@@ -24,3 +24,16 @@ def salon(request: Request):
         "salon.html",
         {"mesas": mesas, "ocupadas": ocupadas},
     )
+
+@app.get("/mesas/{mesa}")
+def ver_mesa(request: Request, mesa: int):
+    try:
+        comanda = logica.ver_comanda(mesa)
+    except logica.ErrorRestaurante:
+        comanda = None
+
+    return templates.TemplateResponse(
+        request,
+        "mesa.html",
+        {"mesa": mesa, "comanda": comanda},
+    )

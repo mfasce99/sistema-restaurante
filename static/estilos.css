@@ -53,3 +53,24 @@ main {
     font-size: 20px;
     font-weight: 600;
 }
+
+.mesa {
+    text-decoration: none;
+}
+
+.libre {
+    color: #1C1B19;
+}
+
+.mesa:hover {
+    outline: 3px solid #9CCFC8;
+}
+
+.libre .abajo {
+    color: #0F5F58;
+    font-weight: 600;
+}
+
+a {
+    color: #0F5F58;
+}
