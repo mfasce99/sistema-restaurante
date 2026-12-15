@@ -1,0 +1,26 @@
+from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+
+import logica
+
+app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
+
+templates.env.filters["precio"] = logica.formatear_precio
+
+
+@app.get("/")
+def salon(request: Request):
+    mesas = logica.estado_salon()
+    ocupadas = 0
+    for mesa in mesas:
+        if mesa["ocupada"]:
+            ocupadas += 1
+
+    return templates.TemplateResponse(
+        request,
+        "salon.html",
+        {"mesas": mesas, "ocupadas": ocupadas},
+    )
