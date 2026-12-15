@@ -1,76 +1,286 @@
+/* ==========================================================================
+   Estilos del sistema de Colonial
+   Inspirados en el lugar: paredes y manteles blancos, sillas y lámparas
+   negras, madera cálida en la carta y la barra, piso de granito.
+   ========================================================================== */
+
+/* Colores con nombre: si querés cambiar uno, se cambia acá y listo. */
+:root {
+    --pared: #F7F4EE;        /* blanco cálido de las paredes */
+    --mantel: #FFFFFF;       /* manteles */
+    --negro: #1E1E1C;        /* sillas y lámparas */
+    --barra: #26302D;        /* frente de la barra, negro verdoso */
+    --madera: #A8692E;       /* la carta y la tapa de la barra */
+    --madera-clara: #E9C48A; /* luz cálida */
+    --granito: #E4DFD6;      /* piso */
+    --linea: #D6CFC3;
+    --texto-suave: #6B645A;
+    --titulo: "Cinzel", Georgia, "Times New Roman", serif;
+    --cuerpo: "Lato", "Segoe UI", system-ui, sans-serif;
+}
+
 body {
     margin: 0;
-    background: #F6F5F2;
-    color: #1C1B19;
-    font-family: system-ui, "Segoe UI", sans-serif;
+    background: var(--pared);
+    color: var(--negro);
+    font-family: var(--cuerpo);
 }
 
 main {
     max-width: 1240px;
     margin: 0 auto;
-    padding: 28px 32px;
+    padding: 28px 32px 48px;
 }
 
-.resumen {
-    color: #5F5C56;
-}
-
-.salon {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 14px;
-}
-
-.mesa {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 120px;
-    padding: 16px;
-    border-radius: 12px;
-}
-
-.mesa .numero {
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.mesa .abajo {
-    margin-top: auto;
-}
-
-.libre {
-    background: white;
-    border: 1px solid #DDDAD4;
-}
-
-.ocupada {
-    background: #0F5F58;
-    color: white;
-}
-
-.ocupada .abajo {
-    font-size: 20px;
+h1, h2 {
+    font-family: var(--titulo);
     font-weight: 600;
+    letter-spacing: 0.06em;
 }
 
-.mesa {
-    text-decoration: none;
-}
-
-.libre {
-    color: #1C1B19;
-}
-
-.mesa:hover {
-    outline: 3px solid #9CCFC8;
-}
-
-.libre .abajo {
-    color: #0F5F58;
-    font-weight: 600;
+h1 {
+    margin: 0 0 4px;
+    font-size: 34px;
 }
 
 a {
-    color: #0F5F58;
+    color: var(--madera);
+}
+
+.resumen {
+    color: var(--texto-suave);
+    margin: 0 0 18px;
+}
+
+/* ---------- Encabezado con el logo ---------- */
+
+.encabezado {
+    background: var(--mantel);
+    border-bottom: 1px solid var(--negro);
+    padding: 18px 32px 14px;
+    display: flex;
+    justify-content: center;
+}
+
+.logo {
+    height: 90px;
+}
+
+/* ---------- Formularios (página de cada mesa) ---------- */
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+input {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    font: inherit;
+    background: var(--mantel);
+}
+
+button {
+    height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--barra);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--negro);
+}
+
+/* ---------- Leyenda ---------- */
+
+.leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--texto-suave);
+}
+
+.leyenda > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cuadradito {
+    display: inline-block;
+    width: 18px;
+    height: 14px;
+    border-radius: 3px;
+}
+
+.cuadradito.libre {
+    background: var(--mantel);
+    border: 1px solid var(--negro);
+}
+
+.cuadradito.ocupada {
+    background: var(--barra);
+    box-shadow: inset 0 -3px 0 var(--madera-clara);
+}
+
+/* ---------- Plano del salón ---------- */
+
+/* Si la pantalla es angosta, el plano no se aplasta: se desliza de costado. */
+.plano-contenedor {
+    overflow-x: auto;
+}
+
+/* El piso: granito claro con puntitos, y las paredes como un marco oscuro. */
+.plano {
+    display: grid;
+    grid-template-columns: repeat(28, 1fr);
+    grid-template-rows: repeat(30, 26px);
+    gap: 4px;
+    min-width: 900px;
+    padding: 22px;
+    border: 8px solid var(--negro);
+    border-radius: 4px;
+    background-color: var(--granito);
+    background-image:
+        radial-gradient(rgba(30, 30, 28, 0.18) 1px, transparent 1.4px),
+        radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.4px);
+    background-size: 9px 9px, 13px 13px;
+    background-position: 0 0, 4px 6px;
+}
+
+/* ---------- Mesas ---------- */
+
+.mesa {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 3px;
+    text-decoration: none;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+/* Las sillas negras: una tira arriba y otra abajo de cada mesa,
+   dibujadas con un degradé que deja dos "sillas" de cada lado. */
+.mesa::before,
+.mesa::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    height: 5px;
+    border-radius: 2px;
+    background: linear-gradient(to right,
+        var(--negro) 0 34%, transparent 34% 66%, var(--negro) 66% 100%);
+}
+
+.mesa::before {
+    top: -8px;
+}
+
+.mesa::after {
+    bottom: -8px;
+}
+
+.mesa:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(30, 30, 28, 0.25);
+}
+
+.mesa .numero {
+    font-family: var(--titulo);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.mesa .detalle {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Libre: mantel blanco. */
+.libre {
+    background: var(--mantel);
+    color: var(--negro);
+    box-shadow: 0 1px 0 var(--linea), 0 0 0 1px var(--linea);
+}
+
+/* Ocupada: como la barra, oscura, con la luz cálida abajo. */
+.ocupada {
+    background: var(--barra);
+    color: white;
+    box-shadow: inset 0 -4px 0 var(--madera-clara);
+}
+
+.ocupada .detalle {
+    color: var(--madera-clara);
+    font-weight: 700;
+}
+
+/* ---------- Lo que no es mesa ---------- */
+
+.referencia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--titulo);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+/* Baños, cocina, entrada, puerta: ambientes marcados con línea punteada. */
+.referencia.zona {
+    background: rgba(247, 244, 238, 0.85);
+    border: 1px dashed #9C9385;
+    border-radius: 3px;
+}
+
+/* La barra: frente oscuro con la tapa de madera arriba. */
+.referencia.barra {
+    background: var(--barra);
+    border-top: 7px solid var(--madera);
+    border-radius: 3px;
+    color: white;
+    font-size: 15px;
+    letter-spacing: 0.25em;
+}
+
+/* Columnas: los pilares blancos del salón. */
+.referencia.columna {
+    background: var(--mantel);
+    border: 1px solid #B9B0A2;
+    box-shadow: 2px 2px 0 rgba(30, 30, 28, 0.15);
+}
+
+/* La vinoteca: un estante de madera. */
+.referencia.vinoteca {
+    background: repeating-linear-gradient(to right,
+        var(--madera) 0 22px, #8E5624 22px 24px);
+    border-radius: 3px;
+    color: white;
 }

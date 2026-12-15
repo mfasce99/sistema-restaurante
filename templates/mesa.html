@@ -3,9 +3,15 @@
 <head>
     <meta charset="utf-8">
     <title>Mesa {{ mesa }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/estilos.css">
 </head>
 <body>
+    <header class="encabezado">
+        <a href="/"><img src="/static/logo.png" alt="Colonial, Flia. Fasce" class="logo"></a>
+    </header>
     <main>
         <a href="/">← Volver al salón</a>
         <h1>Mesa {{ mesa }}</h1>
@@ -25,6 +31,18 @@
             <p class="resumen">Por persona: {{ comanda.por_persona | precio }}</p>
         {% else %}
             <p class="resumen">La mesa está libre.</p>
+
+            <form method="post" action="/mesas/{{ mesa }}/abrir">
+                <label>
+                    Comensales
+                    <input type="number" name="comensales" min="1" value="2" required>
+                </label>
+                <label>
+                    Nota (opcional)
+                    <input type="text" name="nota" placeholder="Ej.: unida con la 8">
+                </label>
+                <button type="submit">Abrir mesa</button>
+            </form>
         {% endif %}
     </main>
 </body>

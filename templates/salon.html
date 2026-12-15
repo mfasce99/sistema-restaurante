@@ -2,30 +2,53 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Salón</title>
+    <title>Salón · Colonial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/estilos.css">
 </head>
 <body>
+    <header class="encabezado">
+        <img src="/static/logo.png" alt="Colonial, Flia. Fasce" class="logo">
+    </header>
+
+    {# Arma el style que ubica un elemento en la grilla del plano. #}
+    {% macro ubicar(pos) -%}
+        grid-column: {{ pos[0] }} / span {{ pos[2] }}; grid-row: {{ pos[1] }} / span {{ pos[3] }};
+    {%- endmacro %}
+
     <main>
         <h1>Salón</h1>
         <p class="resumen">{{ ocupadas }} de 23 mesas ocupadas</p>
 
-        <div class="salon">
-            {% for mesa in mesas %}
-                {% if mesa.ocupada %}
-                    <a href="/mesas/{{ mesa.mesa }}" class="mesa ocupada">
-                        <span class="numero">Mesa {{ mesa.mesa }}</span>
-                        <span>{{ mesa.comensales }} comensales · desde {{ mesa.desde }}</span>
-                        <span class="abajo">{{ mesa.total | precio }}</span>
-                    </a>
-                {% else %}
-                    <a href="/mesas/{{ mesa.mesa }}" class="mesa libre">
-                        <span class="numero">Mesa {{ mesa.mesa }}</span>
-                        <span>Libre</span>
-                        <span class="abajo">+ Abrir mesa</span>
-                    </a>
-                {% endif %}
-            {% endfor %}
+        <div class="leyenda">
+            <span><span class="cuadradito libre"></span>Libre: tocala para abrirla</span>
+            <span><span class="cuadradito ocupada"></span>Ocupada: tocala para ver la comanda</span>
+        </div>
+
+        <div class="plano-contenedor">
+            <div class="plano">
+                {% for nombre, tipo, pos in referencias %}
+                    <div class="referencia {{ tipo }}" style="{{ ubicar(pos) }}">{{ nombre }}</div>
+                {% endfor %}
+
+                {% for mesa in mesas %}
+                    {% set pos = plano[mesa.mesa] %}
+                    {% if mesa.ocupada %}
+                        <a href="/mesas/{{ mesa.mesa }}" class="mesa ocupada" style="{{ ubicar(pos) }}"
+                           title="Mesa {{ mesa.mesa }}: {{ mesa.comensales }} comensales desde {{ mesa.desde }}">
+                            <span class="numero">{{ mesa.mesa }}</span>
+                            <span class="detalle">{{ mesa.comensales }}p · {{ mesa.total | precio }}</span>
+                        </a>
+                    {% else %}
+                        <a href="/mesas/{{ mesa.mesa }}" class="mesa libre" style="{{ ubicar(pos) }}"
+                           title="Mesa {{ mesa.mesa }}: libre">
+                            <span class="numero">{{ mesa.mesa }}</span>
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
         </div>
     </main>
 </body>

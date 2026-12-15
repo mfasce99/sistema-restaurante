@@ -345,3 +345,51 @@ def resumen_del_dia(fecha=None):
         "por_medio_pago": por_medio,
         "platos_mas_vendidos": [dict(p) for p in platos],
     }
+
+
+# ---------------------------------------------------------------------------
+# Plano del salón, visto desde arriba.
+# Cada posición es (columna, fila, ancho, alto) en una grilla de 28 x 30.
+# Si cambian la disposición del salón, se corrigen estos números.
+# ---------------------------------------------------------------------------
+
+PLANO_COLUMNAS = 28
+PLANO_FILAS = 30
+
+PLANO_MESAS = {
+    1: (21, 17, 4, 2),
+    2: (21, 14, 4, 2),
+    3: (21, 11, 4, 2),
+    4: (21, 8, 4, 2),
+    5: (21, 5, 4, 2),
+    6: (18, 2, 4, 2),
+    7: (13, 2, 4, 2),
+    8: (14, 7, 4, 2),
+    9: (14, 10, 4, 2),
+    10: (14, 13, 4, 2),
+    11: (14, 16, 4, 2),
+    12: (12, 19, 4, 2),
+    13: (7, 19, 4, 2),
+    14: (7, 16, 4, 2),
+    15: (7, 13, 4, 2),
+    16: (7, 9, 4, 2),
+    17: (7, 6, 4, 2),
+    18: (7, 2, 4, 2),
+    19: (2, 5, 4, 2),
+    20: (2, 9, 4, 2),
+    21: (2, 13, 4, 2),
+    22: (2, 17, 4, 2),
+    23: (2, 21, 4, 2),
+}
+
+# Lo que no es mesa: (texto, tipo, posición). El tipo define cómo se pinta.
+PLANO_REFERENCIAS = [
+    ("Entrada", "zona", (4, 1, 2, 3)),
+    ("", "columna", (11, 6, 1, 3)),
+    ("", "columna", (11, 14, 1, 3)),
+    ("Vinoteca", "vinoteca", (20, 23, 6, 1)),
+    ("Puerta empleados", "zona", (26, 23, 3, 2)),
+    ("Baños", "zona", (1, 26, 6, 5)),
+    ("Barra", "barra", (8, 26, 8, 3)),
+    ("Cocina", "zona", (21, 26, 3, 4)),
+]
